@@ -1,0 +1,16 @@
+# 鍵情報・秘密情報は絶対にコミットしない
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+.claude/settings.local.json
+# OS・エディタのゴミ
+.DS_Store
+node_modules/

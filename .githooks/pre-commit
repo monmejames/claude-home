@@ -1,0 +1,18 @@
+#!/bin/bash
+# 鍵らしきものが入っていたらコミットを止める
+files=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$files" ] && exit 0
+bad=0
+for f in $files; do
+  case "$f" in .githooks/*) continue ;; esac
+  case "$f" in
+    .env|.env.*|*.pem|*.key|*id_rsa*|*id_ed25519*|credentials*.json|service-account*.json)
+      [ "$f" != ".env.example" ] && { echo "ブロック: 秘密情報らしきファイル $f"; bad=1; } ;;
+  esac
+  if git show ":$f" 2>/dev/null | grep -nEI \
+     '(TOKEN|SECRET|PASSWORD|API_KEY|APIKEY)[A-Z_]*[[:space:]]*[:=][[:space:]]*["'"'"']?[A-Za-z0-9/+_\-]{16,}|X-ChatWorkToken:[[:space:]]*[0-9a-f]{20,}|sk-[A-Za-z0-9_\-]{20,}|ghp_[A-Za-z0-9]{30,}|github_pat_|xox[baprs]-|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----' >/dev/null; then
+    echo "ブロック: $f に鍵・トークンらしき文字列があります"; bad=1
+  fi
+done
+[ $bad -eq 1 ] && { echo "秘密情報は環境のシークレットへ。コミットを中止しました。"; exit 1; }
+exit 0
